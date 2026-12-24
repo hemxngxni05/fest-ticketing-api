@@ -4,17 +4,34 @@ const helmet = require('helmet');
 require('dotenv').config();
 
 const connectDB = require('./config/db');
+const { createRateLimiter } = require('./middleware/rateLimiter');
 const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
+
+// Trust Render/reverse-proxy X-Forwarded-For header so IP rate limits see real clients
+app.set('trust proxy', 1);
 
 // Security headers & request parsing
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
-// Routes
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 30,
+  message: 'Too many authentication attempts. Please try again in 15 minutes.',
+});
+
+const eventsLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 100,
+  message: 'Too many event requests. Please slow down.',
+});
+
+// Routes (keep /api/health unthrottled for uptime checks)
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -23,8 +40,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/events', eventRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/events', eventsLimiter, eventRoutes);
+app.use('/api/bookings', bookingRoutes);
 
 // 404 handler for unknown routes
 app.use((req, res) => {
