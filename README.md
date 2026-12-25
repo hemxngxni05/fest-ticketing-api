@@ -3,8 +3,8 @@
 A concurrency-safe Node.js/Express ticketing backend engineered for high-traffic event pass drops—featuring atomic seat reservations, per-user idempotency keys, sliding-window rate limiting, HMAC-SHA256 signed tickets, and one-time gate check-in verification.
 
 ## Live Demo
-- **Interactive Swagger Docs:** https://your-render-url.onrender.com/docs
-- **Health Check:** https://your-render-url.onrender.com/api/health
+- **Interactive Swagger Docs:** https://fest-ticketing-api.onrender.com/docs
+- **Health Check:** https://fest-ticketing-api.onrender.com/api/health
 
 *(Hosted on Render's free tier; the first request after inactivity can take ~50 seconds or more to wake up.)*
 
@@ -69,7 +69,7 @@ OVERALL: ALL 3 STRESS TESTS PASSED
 ## Run Locally
 
 ```bash
-git clone [https://github.com/hemxngxni05/fest-ticketing-api.git](https://github.com/hemxngxni05/fest-ticketing-api.git)
+git clone https://github.com/hemxngxni05/fest-ticketing-api.git
 cd fest-ticketing-api
 npm install
 ```
