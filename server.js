@@ -9,6 +9,8 @@ const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
+const swaggerUi = require('swagger-ui-express');
+const openApiSpec = require('./docs/openapi');
 
 const app = express();
 
@@ -37,6 +39,24 @@ const ticketsLimiter = createRateLimiter({
   maxRequests: 120,
   message: 'Too many ticket scan requests. Please slow down.',
 });
+
+// Redirect root URL to interactive Swagger documentation
+app.get('/', (req, res) => {
+  res.redirect('/docs');
+});
+
+// Relax CSP strictly on /docs so Swagger UI assets load smoothly over HTTP & HTTPS
+app.use(
+  '/docs',
+  (req, res, next) => {
+    res.removeHeader('Content-Security-Policy');
+    next();
+  },
+  swaggerUi.serve,
+  swaggerUi.setup(openApiSpec, {
+    customSiteTitle: 'Fest Ticketing API Docs',
+  })
+);
 
 // Routes (keep /api/health unthrottled for uptime checks)
 app.get('/api/health', (req, res) => {
