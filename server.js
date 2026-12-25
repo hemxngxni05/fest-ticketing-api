@@ -8,6 +8,7 @@ const { createRateLimiter } = require('./middleware/rateLimiter');
 const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const ticketRoutes = require('./routes/ticketRoutes');
 
 const app = express();
 
@@ -31,6 +32,12 @@ const eventsLimiter = createRateLimiter({
   message: 'Too many event requests. Please slow down.',
 });
 
+const ticketsLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 120,
+  message: 'Too many ticket scan requests. Please slow down.',
+});
+
 // Routes (keep /api/health unthrottled for uptime checks)
 app.get('/api/health', (req, res) => {
   res.json({
@@ -43,6 +50,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/events', eventsLimiter, eventRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/tickets', ticketsLimiter, ticketRoutes);
 
 // 404 handler for unknown routes
 app.use((req, res) => {
